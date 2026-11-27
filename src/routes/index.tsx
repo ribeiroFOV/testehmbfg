@@ -1,17 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type MouseEvent } from "react";
+import { useState } from "react";
 import { Search, User, ShoppingBag, Menu, X, Star, Truck, Leaf, Flame, Clock, Instagram, Facebook, Twitter, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BurgerBuilder } from "@/components/site/BurgerBuilder";
-import hero from "@/assets/hero-burger.jpg";
-import classic from "@/assets/burger-classic.jpg";
-import bbq from "@/assets/burger-bbq.jpg";
-import chicken from "@/assets/burger-chicken.jpg";
-import veggie from "@/assets/burger-veggie.jpg";
-import fries from "@/assets/fries-shake.jpg";
-import story from "@/assets/story.jpg";
+import heroPhoto from "@/assets/photos/burger-double-real.jpg.asset.json";
+import classicPhoto from "@/assets/photos/burger-classic-real.jpg.asset.json";
+import bbqPhoto from "@/assets/photos/burger-bbq-real.jpg.asset.json";
+import chickenPhoto from "@/assets/photos/burger-chicken-real.jpg.asset.json";
+import veggiePhoto from "@/assets/photos/burger-veggie-real.jpg.asset.json";
+import friesPhoto from "@/assets/photos/fries-real.jpg.asset.json";
+import storyPhoto from "@/assets/photos/kitchen-real.jpg.asset.json";
+
+const hero = heroPhoto.url;
+const classic = classicPhoto.url;
+const bbq = bbqPhoto.url;
+const chicken = chickenPhoto.url;
+const veggie = veggiePhoto.url;
+const fries = friesPhoto.url;
+const story = storyPhoto.url;
 
 export const Route = createFileRoute("/")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Burger Bros — Burgers artesanais na brasa" },
@@ -41,21 +50,7 @@ const CATS = [
 
 const brl = (n: number) => `R$ ${n.toFixed(2).replace(".", ",")}`;
 
-function Tilt({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const [t, setT] = useState("");
-  const move = (e: MouseEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    setT(`rotateY(${x * 16}deg) rotateX(${-y * 16}deg) scale(1.03)`);
-  };
-  return (
-    <div style={{ perspective: 1000 }} className={className} onMouseMove={move} onMouseLeave={() => setT("")}>
-      <div className="h-full transition-transform duration-200 ease-out" style={{ transform: t, transformStyle: "preserve-3d" }}>{children}</div>
-    </div>
-  );
-}
-
-function Index() {
+export function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cart, setCart] = useState(0);
   const [open, setOpen] = useState<Product | null>(null);
@@ -117,10 +112,10 @@ function Index() {
               ))}
             </div>
           </div>
-          <Tilt className="relative">
-            <img src={hero} alt="Double cheeseburger com bacon e cheddar derretido" width={1200} height={1024} className="animate-float w-full rounded-3xl shadow-dark" />
-            <span className="absolute -bottom-4 left-6 -rotate-6 rounded-xl bg-primary px-4 py-2 font-hand text-2xl text-primary-foreground shadow-dark" style={{ transform: "translateZ(40px) rotate(-6deg)" }}>o mais pedido! 🔥</span>
-          </Tilt>
+          <div className="relative">
+            <img src={hero} alt="Double cheeseburger com queijo, alface e tomate" width={1200} height={1500} className="aspect-[5/4] w-full rounded-3xl object-cover shadow-dark" />
+            <span className="absolute -bottom-4 left-6 -rotate-6 rounded-xl bg-primary px-4 py-2 font-hand text-2xl text-primary-foreground shadow-dark">o mais pedido! 🔥</span>
+          </div>
         </div>
       </section>
 
@@ -151,7 +146,7 @@ function Index() {
           </div>
           <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             {PRODUCTS.map((p) => (
-              <Tilt key={p.name}>
+              <div key={p.name}>
                 <article className="flex h-full flex-col overflow-hidden rounded-xl bg-card p-2.5 shadow-card transition-shadow hover:shadow-hover">
                   <button onClick={() => setOpen(p)} className="relative aspect-video overflow-hidden rounded-lg" aria-label={`Ver detalhes de ${p.name}`}>
                     <img src={p.img} alt={p.name} loading="lazy" className="size-full object-cover transition-transform duration-500 hover:scale-110" />
@@ -167,7 +162,7 @@ function Index() {
                     </div>
                   </div>
                 </article>
-              </Tilt>
+              </div>
             ))}
           </div>
         </div>
@@ -221,7 +216,7 @@ function Index() {
       {/* Story */}
       <section id="story" className="py-20">
         <div className="container-bb grid items-center gap-10 md:grid-cols-2">
-          <Tilt><img src={story} alt="Chef grelhando hambúrgueres na chapa com fogo" loading="lazy" className="aspect-square w-full rounded-3xl object-cover shadow-dark" /></Tilt>
+          <img src={story} alt="Equipe cozinhando junta na cozinha" loading="lazy" className="aspect-square w-full rounded-3xl object-cover shadow-dark" />
           <div>
             <p className="eyebrow">Nossa história</p>
             <h2 className="mt-2 text-[28px] md:text-4xl">Dois irmãos, uma chapa e <span className="text-primary-dark">muita fome</span></h2>
@@ -284,7 +279,7 @@ function Index() {
         <div className="fixed inset-0 z-50 grid place-items-center bg-ink/70 p-4 backdrop-blur-sm" onClick={() => setOpen(null)}>
           <div role="dialog" aria-modal="true" aria-label={open.name} className="relative grid w-full max-w-3xl overflow-hidden rounded-2xl bg-card md:grid-cols-2" onClick={(e) => e.stopPropagation()}>
             <button aria-label="Fechar" onClick={() => setOpen(null)} className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-card shadow-card"><X className="size-4" /></button>
-            <Tilt className="bg-ink"><img src={open.img} alt={open.name} className="h-full min-h-64 w-full object-cover" /></Tilt>
+            <div className="bg-ink"><img src={open.img} alt={open.name} className="h-full min-h-64 w-full object-cover" /></div>
             <div className="p-6">
               {open.badge && <span className="rounded-[5px] bg-primary px-2.5 py-1 text-[10px] font-bold">{open.badge}</span>}
               <h3 className="mt-3 text-4xl">{open.name}</h3>
