@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep the conveyor menu in the shared UI component and pass menu data and order callbacks from the page, so presentation does not own order state.
+- Load the layered burger's KTX2 decoder through asset pointers and preserve original PBR maps, so published scenes never depend on external decoder URLs.

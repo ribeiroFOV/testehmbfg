@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Search, User, ShoppingBag, Menu, X, Star, Truck, Leaf, Flame, Clock, Instagram, Facebook, Twitter, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BurgerBuilder } from "@/components/site/BurgerBuilder";
+import { SushiConveyorMenu } from "@/components/ui/sushi-conveyor-menu";
 import heroPhoto from "@/assets/photos/burger-double-real.jpg.asset.json";
 import classicPhoto from "@/assets/photos/burger-classic-real.jpg.asset.json";
 import bbqPhoto from "@/assets/photos/burger-bbq-real.jpg.asset.json";
@@ -53,7 +54,6 @@ const brl = (n: number) => `R$ ${n.toFixed(2).replace(".", ",")}`;
 export function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cart, setCart] = useState(0);
-  const [open, setOpen] = useState<Product | null>(null);
   const [cat, setCat] = useState("Burgers");
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
@@ -137,36 +137,16 @@ export function Index() {
         </div>
       </section>
 
-      {/* Bestsellers */}
-      <section id="menu" className="py-16">
-        <div className="container-bb">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div><p className="eyebrow">Mais vendidos</p><h2 className="mt-2 text-[28px] md:text-4xl">Os queridinhos da casa</h2></div>
-            <Button variant="brandOutline" size="pill">Ver tudo</Button>
-          </div>
-          <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-            {PRODUCTS.map((p) => (
-              <div key={p.name}>
-                <article className="flex h-full flex-col overflow-hidden rounded-xl bg-card p-2.5 shadow-card transition-shadow hover:shadow-hover">
-                  <button onClick={() => setOpen(p)} className="relative aspect-video overflow-hidden rounded-lg" aria-label={`Ver detalhes de ${p.name}`}>
-                    <img src={p.img} alt={p.name} loading="lazy" className="size-full object-cover transition-transform duration-500 hover:scale-110" />
-                    {p.badge && <span className={`absolute left-2 top-2 rounded-[5px] px-2.5 py-1 text-[10px] font-bold ${p.badge === "Popular" ? "bg-popular text-destructive-foreground" : "bg-primary text-primary-foreground"}`}>{p.badge}</span>}
-                  </button>
-                  <div className="flex flex-1 flex-col p-1.5 pt-3">
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground"><Star className="size-3 fill-primary text-primary" />{p.rating}</div>
-                    <h3 className="mt-1 font-sans text-sm font-bold normal-case tracking-normal">{p.name}</h3>
-                    <p className="mt-1 text-xs text-muted-foreground">{p.desc}</p>
-                    <div className="mt-auto flex items-center justify-between pt-3">
-                      <span className="text-sm font-bold">{brl(p.price)}</span>
-                      <Button variant="brand" size="compact" onClick={() => setCart((c) => c + 1)}>Adicionar</Button>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <SushiConveyorMenu
+        id="menu"
+        className="scroll-mt-20"
+        eyebrow="Mais vendidos · Burger Bros"
+        heading="Os queridinhos da casa"
+        caption="Na brasa, com pão fresquinho e molho da casa."
+        items={PRODUCTS.map((p, i) => ({ id: p.name, name: p.name, description: p.desc, price: brl(p.price), tier: (i + 1) as 1 | 2 | 3 | 4, image: p.img, details: p.layers }))}
+        onAdd={() => setCart((c) => c + 1)}
+        speed={22}
+      />
 
       {/* Banners */}
       <section className="pb-16">
@@ -274,28 +254,6 @@ export function Index() {
         <p className="container-bb mt-10 border-t border-ink-foreground/10 pt-6 text-xs text-ink-muted">© 2026 Burger Bros. Todos os direitos reservados.</p>
       </footer>
 
-      {/* Product modal */}
-      {open && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/70 p-4 backdrop-blur-sm" onClick={() => setOpen(null)}>
-          <div role="dialog" aria-modal="true" aria-label={open.name} className="relative grid w-full max-w-3xl overflow-hidden rounded-2xl bg-card md:grid-cols-2" onClick={(e) => e.stopPropagation()}>
-            <button aria-label="Fechar" onClick={() => setOpen(null)} className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-card shadow-card"><X className="size-4" /></button>
-            <div className="bg-ink"><img src={open.img} alt={open.name} className="h-full min-h-64 w-full object-cover" /></div>
-            <div className="p-6">
-              {open.badge && <span className="rounded-[5px] bg-primary px-2.5 py-1 text-[10px] font-bold">{open.badge}</span>}
-              <h3 className="mt-3 text-4xl">{open.name}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{open.desc}</p>
-              <p className="mt-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">Camadas · {open.kcal} kcal</p>
-              <ol className="mt-2 space-y-1">
-                {open.layers.map((l, i) => <li key={i} className="animate-drop rounded-full bg-cream px-3 py-1 text-xs font-semibold" style={{ animationDelay: `${i * 60}ms` }}>{l}</li>)}
-              </ol>
-              <div className="mt-6 flex items-center justify-between">
-                <span className="font-display text-3xl">{brl(open.price)}</span>
-                <Button variant="brand" size="pill" onClick={() => { setCart((c) => c + 1); setOpen(null); }}>Adicionar</Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

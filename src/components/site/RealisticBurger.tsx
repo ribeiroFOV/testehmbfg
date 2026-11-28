@@ -2,7 +2,10 @@ import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import burgerBuilderModel from "@/assets/models/burger-builder.glb.asset.json";
+import { KTX2Loader } from "three-stdlib";
+import burgerBuilderModel from "@/assets/models/realistic-layered-burger.glb.asset.json";
+import basisJS from "@/assets/models/basis_transcoder.js.asset.json";
+import basisWasm from "@/assets/models/basis_transcoder.wasm.asset.json";
 
 export type BurgerIngredient = "patty" | "cheese" | "lettuce" | "tomato";
 export type BurgerLayer = { id: number; k: BurgerIngredient };
@@ -47,7 +50,7 @@ function prepareModel(scene: THREE.Group): PreparedModel {
     const sourceMaterial = Array.isArray(object.material) ? object.material[0] : object.material;
     if (!sourceMaterial) throw new Error(`O ingrediente ${entry[0]} não possui material.`);
     const material = sourceMaterial.clone();
-    if (material instanceof THREE.MeshStandardMaterial) material.envMapIntensity = 0.85;
+    if (material instanceof THREE.MeshStandardMaterial) material.envMapIntensity = 0.65;
 
     const mesh = new THREE.Mesh(object.geometry, material);
     object.matrixWorld.decompose(mesh.position, mesh.quaternion, mesh.scale);
@@ -127,7 +130,14 @@ function BurgerModel({ layers, exploded, onRemove, onReady, onHeightChange }: {
   onReady: () => void;
   onHeightChange: (height: number) => void;
 }) {
-  const { scene } = useGLTF(burgerBuilderModel.url);
+  const renderer = useThree((state) => state.gl);
+  const textureLoader = useMemo(() => {
+    const manager = new THREE.LoadingManager();
+    manager.setURLModifier((url) => url.endsWith("basis_transcoder.js") ? basisJS.url : url.endsWith("basis_transcoder.wasm") ? basisWasm.url : url);
+    return new KTX2Loader(manager).setTranscoderPath("/basis/").detectSupport(renderer);
+  }, [renderer]);
+  const { scene } = useGLTF(burgerBuilderModel.url, false, true, (loader) => loader.setKTX2Loader(textureLoader));
+  useEffect(() => () => textureLoader.dispose(), [textureLoader]);
   const model = useMemo(() => prepareModel(scene), [scene]);
 
   useEffect(() => () => {
@@ -135,10 +145,10 @@ function BurgerModel({ layers, exploded, onRemove, onReady, onHeightChange }: {
   }, [model]);
 
   const gap = exploded ? 0.42 : 0;
-  let stackY = model.thickness.heel * 0.7;
+  let stackY = model.thickness.heel * 0.88;
   const positionedLayers = layers.map((layer) => {
     const y = stackY;
-    stackY += model.thickness[layer.k] * (layer.k === "cheese" ? 0.52 : 0.7) + gap;
+    stackY += model.thickness[layer.k] * (layer.k === "cheese" ? 0.3 : 0.8) + gap;
     return { layer, y };
   });
   const crownY = stackY + (layers.length ? model.thickness[layers[layers.length - 1]?.k ?? "patty"] * 0.08 : 0);
@@ -224,12 +234,12 @@ export function RealisticBurger({ layers, exploded, onRemove, resetKey }: {
         frameloop="demand"
         dpr={[1, 1.5]}
         camera={{ position: [4.4, 3.1, 5.8], fov: 34 }}
-        gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+        gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.9 }}
       >
         <ambientLight intensity={0.48} />
         <directionalLight
           position={[-3.5, 6, 4]}
-          intensity={3.1}
+          intensity={2.2}
           color="#fff1d6"
           castShadow
           shadow-mapSize={[1024, 1024]}
@@ -273,11 +283,7 @@ export function RealisticBurger({ layers, exploded, onRemove, resetKey }: {
         />
         <CameraAdjustment contentHeight={contentHeight} />
       </Canvas>
-      <div className="pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-center gap-4 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-        <span>Arraste para girar</span><span aria-hidden="true">·</span><span>Role para aproximar</span>
-      </div>
     </div>
   );
 }
 
-useGLTF.preload(burgerBuilderModel.url);

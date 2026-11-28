@@ -44,6 +44,11 @@
   --color-caramel: var(--caramel);
   --color-popular: var(--popular);
   --color-success: var(--success);
+  --color-chart-1: var(--primary);
+  --color-chart-2: var(--success);
+  --color-chart-3: var(--popular);
+  --color-chart-4: var(--caramel);
+  --color-chart-5: var(--brown);
 }
 
 :root {
@@ -96,7 +101,7 @@
     font-size: 15px;
     line-height: 1.5;
   }
-  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; line-height: 1; text-transform: uppercase; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: 0; line-height: 1; text-transform: uppercase; }
   :focus-visible { outline: 3px solid var(--primary-dark); outline-offset: 3px; }
 }
 

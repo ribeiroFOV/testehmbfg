@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Minus, Plus, RotateCcw, Layers, MousePointer2 } from "lucide-react";
+import { Minus, Plus, RotateCcw, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RealisticBurger, type BurgerIngredient, type BurgerLayer } from "./RealisticBurger";
 
@@ -33,30 +33,27 @@ export function BurgerBuilder() {
 
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
-      <div className="relative overflow-hidden rounded-3xl border border-ink-foreground/10 bg-ink-soft/45">
+      <div className="relative min-w-0 overflow-hidden">
         <RealisticBurger
           layers={layers}
           exploded={exploded}
           resetKey={resetKey}
           onRemove={(id) => setLayers((current) => current.filter((layer) => layer.id !== id))}
         />
-        <span className="pointer-events-none absolute left-5 top-5 flex items-center gap-2 rounded-full border border-ink-foreground/15 bg-ink/65 px-3 py-2 text-xs font-semibold text-ink-foreground backdrop-blur-sm">
-          <MousePointer2 className="size-3.5 text-primary" /> Clique num ingrediente para remover
-        </span>
       </div>
 
       <div className="text-ink-foreground">
         <p className="eyebrow">Monte o seu</p>
         <h2 className="mt-2 text-4xl md:text-5xl">Seu burger, <span className="text-primary">suas regras</span></h2>
-        <p className="mt-3 text-ink-muted">Gire, aproxime e monte cada camada. O hambúrguer muda de verdade conforme suas escolhas.</p>
+        <p className="mt-3 text-ink-muted">Pão de gergelim, blend na brasa e ingredientes do seu jeito.</p>
         <ul className="mt-6 grid gap-2 sm:grid-cols-2">
           {(Object.keys(ING) as BurgerIngredient[]).map((k) => (
             <li key={k} className="flex items-center justify-between rounded-full border border-ink-foreground/15 bg-ink-soft py-1.5 pl-4 pr-1.5">
               <span className="text-sm font-semibold">{ING[k].label} <span className="font-normal text-ink-muted">+R${ING[k].price}</span></span>
               <span className="flex items-center gap-1">
-                <button aria-label={`Remover ${ING[k].label}`} onClick={() => removeOne(k)} className="grid size-8 place-items-center rounded-full hover:bg-ink-foreground/10"><Minus className="size-4" /></button>
+                <Button variant="ghost" size="icon" aria-label={`Remover ${ING[k].label}`} disabled={count(k) === 0} onClick={() => removeOne(k)} className="size-8 rounded-full hover:bg-ink-foreground/10"><Minus className="size-4" /></Button>
                 <span className="w-4 text-center text-sm font-bold">{count(k)}</span>
-                <button aria-label={`Adicionar ${ING[k].label}`} onClick={() => add(k)} className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground hover:bg-primary-hover"><Plus className="size-4" /></button>
+                <Button variant="brand" size="icon" aria-label={`Adicionar ${ING[k].label}`} disabled={layers.length >= 12} onClick={() => add(k)} className="size-8"><Plus className="size-4" /></Button>
               </span>
             </li>
           ))}
