@@ -13,7 +13,7 @@ const ING: Record<BurgerIngredient, { label: string; price: number }> = {
 const BASE = 14;
 const START: BurgerIngredient[] = ["patty", "cheese", "tomato", "lettuce"];
 
-export function BurgerBuilder() {
+export function BurgerBuilder({ onAdd }: { onAdd?: (total: number, layers: BurgerLayer[]) => void }) {
   const [layers, setLayers] = useState<BurgerLayer[]>(START.map((k, i) => ({ id: i, k })));
   const [exploded, setExploded] = useState(false);
   const [resetKey, setResetKey] = useState(0);
@@ -67,7 +67,7 @@ export function BurgerBuilder() {
             <p className="text-xs uppercase tracking-widest text-ink-muted">{layers.length} camadas</p>
             <p className="font-display text-4xl text-primary">R$ {total.toFixed(2).replace(".", ",")}</p>
           </div>
-          <Button variant="brand" size="pill">Adicionar ao pedido</Button>
+          <Button variant="brand" size="pill" onClick={() => onAdd?.(total, layers)}>Adicionar ao pedido</Button>
         </div>
       </div>
     </div>

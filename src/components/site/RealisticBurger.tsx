@@ -137,7 +137,7 @@ function BurgerModel({ layers, exploded, onRemove, onReady, onHeightChange }: {
     return new KTX2Loader(manager).setTranscoderPath("/basis/").detectSupport(renderer);
   }, [renderer]);
   const { scene } = useGLTF(burgerBuilderModel.url, false, true, (loader) => loader.setKTX2Loader(textureLoader));
-  useEffect(() => () => textureLoader.dispose(), [textureLoader]);
+  useEffect(() => () => { textureLoader.dispose(); }, [textureLoader]);
   const model = useMemo(() => prepareModel(scene), [scene]);
 
   useEffect(() => () => {
